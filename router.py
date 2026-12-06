@@ -136,6 +136,7 @@ def get_link_settings(config, node_a, node_b):
 def run_router(
     router_name,
     seed=None,
+    route=None,
     drop_first_data=False,
     drop_final_ack=False,
     corrupt_first_data=False
@@ -159,7 +160,18 @@ def run_router(
     router = nodes[router_name]
     router_ip = router["virtual_ip"]
     router_port = router["udp_port"]
-    forwarding_table = config["forwarding_tables"][router_name]
+    forwarding_table = dict(config["forwarding_tables"][router_name])
+
+    if route not in (None, "upper", "lower"):
+        raise ValueError("Route must be 'upper' or 'lower'")
+
+    if route is not None:
+        selected_next_hop = "R_B" if route == "upper" else "R_C"
+
+        if router_name == "R_A":
+            forwarding_table["10.0.0.6"] = selected_next_hop
+        elif router_name == "R_D":
+            forwarding_table["10.0.0.1"] = selected_next_hop
 
     run_id = str(uuid.uuid4())
     logger = setup_logger(router_name, run_id, seed=seed)
@@ -496,29 +508,49 @@ if __name__ == "__main__":
     drop_final_ack = False
     corrupt_first_data = False
     seed = None
+    route = None
 
-    # Accept all deterministic test flags in either order.
     remaining_args = []
-    for arg in args:
+    i = 0
+
+    while i < len(args):
+        arg = args[i]
+
         if arg == "--drop-first-data":
             drop_first_data = True
         elif arg == "--drop-final-ack":
             drop_final_ack = True
         elif arg == "--corrupt-first-data":
             corrupt_first_data = True
+        elif arg == "--route":
+            if route is not None or i + 1 >= len(args):
+                print("Error: --route requires one value: upper or lower.")
+                sys.exit(1)
+
+            route = args[i + 1].lower()
+            i += 1
         else:
             remaining_args.append(arg)
+
+        i += 1
+
     args = remaining_args
+
+    if route not in (None, "upper", "lower"):
+        print("Error: route must be 'upper' or 'lower'.")
+        sys.exit(1)
 
     if len(args) not in (1, 3) or (
         len(args) == 3 and args[1] != "--seed"
     ):
         print(
             "Usage: python router.py ROUTER_NAME "
-            "[--seed INTEGER] [--drop-first-data] "
-            "[--drop-final-ack] [--corrupt-first-data]"
+            "[--route upper|lower] [--seed INTEGER] "
+            "[--drop-first-data] [--drop-final-ack] "
+            "[--corrupt-first-data]"
         )
-        print("Example: python router.py R_B --corrupt-first-data")
+        print("Example: python router.py R_A --route upper")
+        print("Example: python router.py R_B --route upper --drop-first-data")
         sys.exit(1)
 
     try:
@@ -527,6 +559,7 @@ if __name__ == "__main__":
         run_router(
             args[0],
             seed=seed,
+            route=route,
             drop_first_data=drop_first_data,
             drop_final_ack=drop_final_ack,
             corrupt_first_data=corrupt_first_data
