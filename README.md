@@ -750,9 +750,9 @@ This produces:
     Delay   Loss   Successful Probes     Mean RTT
   ------- ------ ------------------- ------------
      5 ms     0%        60/60 (100%)    97.271 ms
-     5 ms     5%      58/60 (96.67%)    98.454 ms
-    25 ms     0%        60/60 (100%)   130.434 ms
-    25 ms     5%      52/60 (86.67%)   130.248 ms
+     5 ms     5%      58/60 (96.67%)    98.461 ms
+    25 ms     0%        60/60 (100%)   130.433 ms
+    25 ms     5%      52/60 (86.67%)   130.238 ms
 
 Overall, 230 of 240 probes succeeded, giving a delivery rate of 95.83%.
 Ten probes timed out.
@@ -790,8 +790,8 @@ This produces:
 -   3 repetitions per condition.
 -   2 protocols.
 -   24 total trials.
--   480 total message transmissions across the two protocols' workloads
-    (240 messages per protocol).
+-   480 total application messages scheduled across the two protocols'
+    workloads (240 messages per protocol), excluding retransmissions.
 
 **Experimental settings**
 
@@ -815,30 +815,18 @@ comparison.
 
 **Recorded results**
 
-  --------------------------------------------------------------------------------
-  Protocol          Delay         Loss         Mean     Complete              Mean
-                                           Delivery    Transfers   Retransmissions
-  ---------- ------------ ------------ ------------ ------------ -----------------
-  Best               5 ms           0%         100%          3/3                 0
-  effort
+| Protocol | Delay | Loss | Messages delivered | Mean delivery | Complete transfers | Mean retransmissions |
+|---|---|---|---|---:|---:|---:|
+| Best effort | 5 ms | 0% | 60/60 | 100% | 3/3 | 0 |
+| Best effort | 5 ms | 5% | 58/60 | 96.67% | 2/3 | 0 |
+| Best effort | 25 ms | 0% | 60/60 | 100% | 3/3 | 0 |
+| Best effort | 25 ms | 5% | 56/60 | 93.33% | 0/3 | 0 |
+| Reliable | 5 ms | 0% | 60/60 | 100% | 3/3 | 0 |
+| Reliable | 5 ms | 5% | 60/60 | 100% | 3/3 | 1.333 |
+| Reliable | 25 ms | 0% | 60/60 | 100% | 3/3 | 0 |
+| Reliable | 25 ms | 5% | 60/60 | 100% | 3/3 | 4 |
 
-  Best               5 ms           5%       96.67%          2/3                 0
-  effort
-
-  Best              25 ms           0%         100%          3/3                 0
-  effort
-
-  Best              25 ms           5%       93.33%          0/3                 0
-  effort
-
-  Reliable           5 ms           0%         100%          3/3                 0
-
-  Reliable           5 ms           5%         100%          3/3             1.333
-
-  Reliable          25 ms           0%         100%          3/3                 0
-
-  Reliable          25 ms           5%         100%          3/3                 4
-  --------------------------------------------------------------------------------
+Four duplicate packet arrivals occurred during reliable-transfer trials. All four were suppressed by the receiver, with no out-of-order arrivals or duplicate application-level deliveries recorded.
 
 Across the 12 best-effort trials:
 
